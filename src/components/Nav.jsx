@@ -11,6 +11,79 @@ export default function Nav() {
   // const [cart, setCart] = useState(true);
   const [account, setAccount] = useState(true);
   const [count, setCount] = useState(1);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [isEditing, setIsEditing] = useState(false); 
+  const [profile, setProfile] = useState({
+    username: "",
+    email: "",
+    avatar: "",
+  });
+  const [inputUser, setInputUser] = useState("");
+  const [inputEmail, setInputEmail] = useState("");
+  const [inputPass, setInputPass] = useState("");
+  const [preview, setPreview] = useState(null);
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    setProfile((prev) => ({ ...prev, avatar: URL.createObjectURL(file) }));
+    setPreview(URL.createObjectURL(file));
+  };
+
+  const handleLogin = () => {
+    if (inputUser && inputPass) {
+      setProfile((prev) => ({
+        ...prev,
+        username: inputUser,
+        email: "",
+      }));
+      setIsLoggedIn(true);
+      setAccount(true);
+      setInputUser("");
+      setInputPass("");
+    }
+  };
+
+  const handleSignUp = () => {
+    if (inputUser && inputEmail && inputPass) {
+      setProfile((prev) => ({
+        ...prev,
+        username: inputUser,
+        email: inputEmail,
+      }));  
+      setIsLoggedIn(true);
+      setAccount(true);
+      setInputUser("");
+      setInputEmail("");
+      setInputPass("");
+      setPreview(null);
+    }
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setProfile({
+      username: "",
+      email: "",
+      avatar: "",
+    });
+    setAccount(true);
+    setIsEditing(false);
+  };
+  const handleSaveEdit = () => {
+    setProfile((prev) => ({
+      ...prev,
+      username: inputUser || prev.username,
+      email: inputEmail || prev.email,
+      avatar: preview || prev.avatar,
+    }));
+    setIsEditing(false);
+    setInputUser("");
+    setInputEmail("");
+    setPreview(null);
+  };
+
+
+
   return (
     <div>
       {/* Big */}
@@ -118,66 +191,222 @@ export default function Nav() {
               <IoCartOutline size={25} />
             </Link>
           </div>
-
+          
+            {/* Account */}
           <div
             onClick={() => setAccount(!account)}
             className="text-xl hover:text-gray-500 duration-150 cursor-pointer flex gap-5 items-center justify-center"
           >
-            <CiUser size={25} />
+            {profile.avatar ? (
+              <img
+                src={profile.avatar}
+                alt="avatar"
+                className="w-8 h-8 rounded-full border"
+              />
+            ) : (
+              <CiUser size={25} />
+            )}
+            {isLoggedIn && (
+              <span className="text-base font-semibold">
+                {profile.username}
+              </span>
+            )}
           </div>
+          {isLoggedIn && (
+            <button
+              onClick={handleLogout}
+              className="text-sm bg-gray-200 px-3 py-1 rounded-lg hover:bg-gray-300"
+            >
+              Logout
+            </button>
+          )}
+        </div>
+      </nav>
 
           {/* Account Open */}
           <div
-            className={`bg-white rounded-tl-full rounded-br-full flex flex-col justify-center items-center fixed z-[100] shadow-md w-[8 font-josefinsans0%] md:w-[40%] h-[auto] p-8 transition-all duration-300 ${
+            className={`bg-white rounded-tl-full rounded-br-full flex flex-col justify-center items-center fixed z-[100] shadow-md w-[8 font-josefinsans0%] md:w-[50%] h-[auto] p-8 transition-all duration-300 ${
               account
                 ? "hidden"
                 : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-100 scale-100"
             }`}
           >
-            <h1 className="text-3xl lg:text-5xl font-semibold pb-4">Login</h1>
-            <input
-              type="text"
-              placeholder="Username"
-              className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
-            />
+            {!isLoggedIn ? (
+          <>
+            {isSignUp ? (
+               <>
+                <h2 className=" text-3xl font-bold mb-4">Sign Up</h2>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={inputUser}
+                  onChange={(e) => setInputUser(e.target.value)}
+                  className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
+                />
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={inputEmail}
+                  onChange={(e) => setInputEmail(e.target.value)}
+                  className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
+                />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={inputPass}
+                  onChange={(e) => setInputPass(e.target.value)}
+                  className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
+                />
+                <div className="lg:w-[50%] mb-2 px-4 py-2">
+                  <label className="block mb-1 font-semibold">
+                    Upload Profile Picture
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="w-full"
+                  />
+                  {preview && (
+                    <img
+                      src={preview}
+                      alt="Preview"
+                      className="mt-1 w-10 h-10 rounded-full border object-cover"
+                    />
+                  )}
+                </div>
+                <button
+                  onClick={handleSignUp}
+                  className="px-3 py-1 mb-1 bg-black text-white rounded-full hover:bg-gray-800"
+                >
+                  Create Account
+                </button>
+                <p className="mt-1">
+                  Already have an account?{" "}
+                  <span
+                    className="text-gray-500 hover:underline cursor-pointer"
+                    onClick={() => setIsSignUp(false)}
+                  >
+                    Login
+                  </span>
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="text-3xl font-bold mb-4">Login</h1>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={inputUser}
+                  onChange={(e) => setInputUser(e.target.value)}
+                  className="w-[80%] mb-2 px-4 py-2 border rounded-md"
+                />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={inputPass}
+                  onChange={(e) => setInputPass(e.target.value)}
+                  className="w-[80%] mb-4 px-4 py-2 border rounded-md"
+                />
+                <button
+                  onClick={handleLogin}
+                  className="px-6 py-2 bg-black text-white rounded-full hover:bg-gray-800"
+                >
+                  Login
+                </button>
+                <p className="mt-2">
+                  Don’t have an account?{" "}
+                  <span
+                    className="text-gray-500 hover:underline cursor-pointer"
+                    onClick={() => setIsSignUp(true)}
+                  >
+                    Sign Up
+                  </span>
+                </p>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-bold mb-4">My Profile</h1>
 
-            <input
-              type="email"
-              placeholder="Email"
-              className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
-            />
+            {isEditing ? (
+              <>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={inputUser || profile.username}
+                  onChange={(e) => setInputUser(e.target.value)}
+                  className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
+                />
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={inputEmail || profile.email}
+                  onChange={(e) => setInputEmail(e.target.value)}
+                  className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
+                />
+                <div className="lg:w-[50%] mb-2 px-4 py-2">
+                  <label className="block mb-2 font-semibold">
+                    Change Profile Picture
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="w-full"
+                  />
+                  <img
+                    src={preview || profile.avatar}
+                    alt="Preview"
+                    className="mt-2 w-20 h-20 rounded-full border object-cover"
+                  />
+                </div>
+                <button
+                  onClick={handleSaveEdit}
+                  className="px-6 py-2 bg-green-500 text-white rounded-full hover:bg-green-800"
+                >
+                  Save Changes
+                </button>
+              </>
+            ) : (
+              <>
+                <img
+                  src={profile.avatar || "https://via.placeholder.com/100"}
+                  alt="avatar"
+                  className="w-20 h-20 rounded-full mb-3 border"
+                />
+                <p className="text-lg font-semibold">{profile.username}</p>
+                <p className="text-gray-600">{profile.email}</p>
+                <div className="flex gap-3 mt-4">
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-800"
+                  >
+                    Edit Profile
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="px-6 py-2 bg-gray-700 text-white rounded-full hover:bg-black"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
 
-            <input
-              type="password"
-              placeholder="Password"
-              className="sm:w-[80%] lg:w-[50%] mb-2 px-4 py-2 border font-josefinsans border-gray-300 rounded-md shadow-md outline-none placeholder-gray-400"
-            />
+      {/* Overlay */}
+      <div
+        onClick={() => setAccount(true)}
+        className={`fixed top-0 left-0 z-[90] w-full h-[100vh] bg-black/50 ${
+          account ? "hidden" : "block"
+        }`}
+      ></div>
+    
 
-            <button className="px-4 py-2 bg-gray-600 text-white mt-2 rounded-full hover:bg-black duration-150">
-              Login
-            </button>
-            <div className="flex items-center space-x-2 mt-2">
-              <span>Don't have an account?</span>
-              <Link
-                className="hover:underline text-gray-500 hover:text-black"
-                onClick={() => setAccount(!account)}
-              >
-                Sign Up
-              </Link>
-            </div>
-          </div>
-
-          {/* Close Account */}
-          <div
-            onClick={() => setAccount(!account)}
-            className={`fixed top-0 right-0 z-[99] w-full bg-black/50 h-[100vh] cursor-pointer ${
-              account
-                ? "translate-x-full"
-                : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-100 scale-100"
-            }`}
-          ></div>
-        </div>
-      </nav>
 
       {/* Small */}
       <nav className="bg-white w-full h-[80px] shadow-xl lg:hidden flex justify-center items-center">
